@@ -18,9 +18,11 @@ Supported platforms include the following (using modern versions of Chrome):
 
 
 ## Screenshots
-![Connect](https://i.ibb.co/S7RXJR1/crafty-connect.png) ![Home/Temperature](https://i.ibb.co/f07zY7d/github-cataford-com-crafty-i-Phone-6-7-8.png) 
 
-![Settings](https://i.ibb.co/PGMK0HJ/github-cataford-com-crafty-i-Phone-6-7-8-1.png) ![Information](https://i.ibb.co/58Pksmv/github-cataford-com-crafty-i-Phone-6-7-8-2.png) 
+| | Connect | Heat | Settings |
+|---|---|---|---|
+| **Dark** | <img src="docs/screenshots/connect-dark.png" width="240" alt="Connect screen, dark"> | <img src="docs/screenshots/heat-dark.png" width="240" alt="Heat screen with temperature dial, dark"> | <img src="docs/screenshots/settings-dark.png" width="240" alt="Settings screen, dark"> |
+| **Light** | <img src="docs/screenshots/connect-light.png" width="240" alt="Connect screen, light"> | <img src="docs/screenshots/heat-light.png" width="240" alt="Heat screen with temperature dial, light"> | <img src="docs/screenshots/settings-light.png" width="240" alt="Settings screen, light"> |
 
 
 ## Getting Started
