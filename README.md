@@ -1,21 +1,10 @@
-# crafty-control
-Control your Crafty Vaporizer by Storz &amp; Bickel from a Web Page!
+# Crafty Control
 
-Online web application is available at:
+Control your Storz & Bickel **Crafty** vaporizer from a web page over Bluetooth. No app to install and no account. The page talks straight to the device from your browser.
 
-[https://github.cataford.com/crafty](https://github.cataford.com/crafty)
- 
+It is an alternative to Storz & Bickel's own web app at [app.storz-bickel.com](https://app.storz-bickel.com/).
 
-## Summary
-
-This app uses the Web Bluetooth specification to control your Crafty vaporizer.
-
-Supported platforms include the following (using modern versions of Chrome):
-* Windows
-* Mac
-* Linux
-* Android
-
+This is a fork of [J-Cat/crafty-control](https://github.com/J-Cat/crafty-control) with a new design, light and dark mode, and a mobile-first layout.
 
 ## Screenshots
 
@@ -24,32 +13,70 @@ Supported platforms include the following (using modern versions of Chrome):
 | **Dark** | <img src="docs/screenshots/connect-dark.png" width="240" alt="Connect screen, dark"> | <img src="docs/screenshots/heat-dark.png" width="240" alt="Heat screen with temperature dial, dark"> | <img src="docs/screenshots/settings-dark.png" width="240" alt="Settings screen, dark"> |
 | **Light** | <img src="docs/screenshots/connect-light.png" width="240" alt="Connect screen, light"> | <img src="docs/screenshots/heat-light.png" width="240" alt="Heat screen with temperature dial, light"> | <img src="docs/screenshots/settings-light.png" width="240" alt="Settings screen, light"> |
 
+## What it does
 
-## Getting Started
+- **Heat:** a live dial shows the current temperature against your target. Raise or lower the target and boost with the buttons, or tap the target to type a value. The target stays between 40 and 210 °C (104–410 °F).
+- **Status:** heating, ready, boost or charging, plus battery level in the header.
+- **Settings:** °C or °F, step sizes, vibration, charge light and LED brightness. Device settings are written to the Crafty itself.
+- **Device:** model, serial, firmware, hours of use. Tick "Read battery details" when connecting to also see capacity and charge cycles.
+- **Appearance:** Auto (follows your phone or computer), Light or Dark.
 
-In order to run the application locally, simply issue the following:
-* npm install
-* ionic serve
+Everything runs in the browser. Nothing is sent to a server. Your theme, units and step sizes are remembered in the browser only.
 
-In order to build the application for deployment:
-* ionic build --public-url=./
+## Browsers
 
-## Built With
+Web Bluetooth is needed, and the page must be served over HTTPS (or `localhost`).
 
-* Typescript
-* Ionic React
-* ReactJS
-* Web Bluetooth Specification
-* Uses React Hooks Context and Reducer for Flux like State Management
+| Works | Doesn't work |
+|---|---|
+| Chrome or Edge on Windows, macOS, Linux | Firefox |
+| Chrome on Android | Safari, and any other browser on iPhone/iPad |
+| [Bluefy](https://apps.apple.com/app/id1492822055) on iPhone/iPad | |
 
-## Authors
+## Use it
 
-J-Cat
+1. Turn on the Crafty and keep it close.
+2. Open the page and press **Connect**.
+3. Pick **STORZ&BICKEL** in the browser's device list.
+
+## Develop
+
+The build tools are old (Create React App 3), so use **Node 16**.
+
+```sh
+npm ci
+npm start          # dev server on http://localhost:3000
+npm run build      # static files in build/
+```
+
+Or build the container, which uses Node 16 for you and serves the result with nginx on port 8080:
+
+```sh
+docker build -t crafty-control .
+docker run --rm -p 8080:8080 crafty-control
+```
+
+## Deploy
+
+Every push to `master` runs [.github/workflows/image.yml](.github/workflows/image.yml):
+
+1. builds the image and pushes it to `ghcr.io/finalgamer/crafty-control`;
+2. writes the new image digest into the GitOps repo, which rolls it out.
+
+Pushes that only change docs or Markdown files skip both steps.
+
+## Built with
+
+- React 16 and TypeScript, plain CSS (no UI framework)
+- Web Bluetooth
+- React context and a reducer for state
+
+## Credits
+
+- Original app by **J-Cat**: [J-Cat/crafty-control](https://github.com/J-Cat/crafty-control).
+- Thanks to ligi's [Vaporizer Control](https://github.com/ligi/VaporizerControl) Android app, which helped find many of the Crafty's Bluetooth service and characteristic IDs.
+- Not affiliated with Storz & Bickel.
 
 ## License
 
-This work is licensed under a [Creative Commons Attribution-NonCommercial 4.0 International License](http://creativecommons.org/licenses/by-nc/4.0/)
- 
-## Acknowledgments
-
-* Thanks to ligi who wrote the Android/Java [Vaporizer Control Application](https://github.com/ligi/VaporizerControl), which allowed me to more easily identify many of the Crafty service and characteristic UUIDs without having to figure it out (it didn't have all of them but it definitely helped!)
+[Creative Commons Attribution-NonCommercial 4.0 International](http://creativecommons.org/licenses/by-nc/4.0/), as the original. This fork changes the design and layout, adds light and dark mode, and adds a container build and deployment.
