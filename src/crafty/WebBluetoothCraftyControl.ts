@@ -23,13 +23,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     powerBoostHeatStateCharacteristic?: BluetoothRemoteGATTCharacteristic;
     chargeCharacteristic?: BluetoothRemoteGATTCharacteristic;
     device?: BluetoothDevice;
-    demoMode = false;
-
-    // ?demo: no device; writes are echoed straight back into the state.
-    enableDemo = (dispatch: React.Dispatch<IAction>) => {
-        this.demoMode = true;
-        this.dispatch = dispatch;
-    }
 
     private queue: TaskQueue = new TaskQueue({ autorun: true, stoppable: false });
 
@@ -314,7 +307,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     }
 
     disconnect = () => {
-        if (this.demoMode) { window.location.search = ''; return; }
         if (this.device && this.device.gatt && this.device.gatt.connected) {
             this.device.gatt.disconnect();
         } else if (this.dispatch) {
@@ -323,7 +315,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     }
 
     updateSetPoint = async (value: number) => {
-        if (this.demoMode) { this.dispatch!({ type: CraftyControlActions.setSetPoint, payload: value }); return; }
         this.queue.enqueue(async () => {
             try {
                 this.dispatch!({ type: CraftyControlActions.updating });
@@ -340,7 +331,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     }
 
     updateBoost = async (value: number) => {
-        if (this.demoMode) { this.dispatch!({ type: CraftyControlActions.setBoost, payload: value }); return; }
         this.queue.enqueue(async () => {
             try {
                 this.dispatch!({ type: CraftyControlActions.updating });
@@ -357,7 +347,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     }
 
     updateLED = async (value: number) => {
-        if (this.demoMode) { this.dispatch!({ type: CraftyControlActions.setLED, payload: value }); return; }
         this.queue.enqueue(async () => {
             try {
                 this.dispatch!({ type: CraftyControlActions.updating });
@@ -379,7 +368,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     private settingUpdating = false;
 
     updateCraftySettings = async (value: number) => {
-        if (this.demoMode) { this.dispatch!({ type: CraftyControlActions.updateSettings, payload: value }); return; }
         if (this.settingUpdating) {
             return;
         }
@@ -436,7 +424,6 @@ class WebBluetoothCraftyControl implements ICraftyControl {
     }
 
     updateUnits = async (units: TemperatureUnit) => {
-        if (this.demoMode) { this.units = units; return; }
         this.queue.enqueue(async () => {
             try {
                 this.units = units;

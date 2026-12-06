@@ -7,8 +7,6 @@ import { initTheme } from './ui/theme';
 
 initTheme();
 
-const demo = /[?&]demo\b/.test(window.location.search);
-
-ReactDOM.render(<AppProvider demo={demo}><App /></AppProvider>, document.getElementById('root'));
+ReactDOM.render(<AppProvider><App /></AppProvider>, document.getElementById('root'));
 
 serviceWorker.register();
