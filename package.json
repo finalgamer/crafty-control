@@ -3,29 +3,17 @@
   "version": "1.0.10-beta",
   "private": true,
   "dependencies": {
-    "@ionic/react": "^4.11.0",
-    "@ionic/react-router": "^4.11.0",
     "@types/jest": "^24.0.18",
     "@types/node": "^12.7.12",
     "@types/react": "^16.9.5",
     "@types/react-dom": "^16.9.1",
-    "@types/react-router": "^5.1.1",
-    "@types/react-router-dom": "^5.1.0",
-    "babel-polyfill": "^6.26.0",
-    "date-fns": "^2.8.1",
-    "ionicons": "^4.6.3",
     "react": "^16.10.2",
-    "react-app-polyfill": "^1.0.5",
     "react-dom": "^16.10.2",
-    "react-router": "^5.1.0",
-    "react-router-dom": "^5.1.0",
     "react-scripts": "3.2.0",
-    "react-visual-graphic": "^0.2.0",
     "typescript": "3.6.3",
     "typescript-task-queue": "^1.0.4"
   },
   "scripts": {
-    "ionic:build:before": "cross-env-shell PUBLIC_URL=https://github.cataford.com/crafty/",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
@@ -49,8 +37,6 @@
   },
   "description": "Crafty Control Application",
   "devDependencies": {
-    "@types/date-fns": "^2.6.0",
-    "@types/web-bluetooth": "0.0.4",
-    "cross-env": "^6.0.3"
+    "@types/web-bluetooth": "0.0.4"
   }
 }
