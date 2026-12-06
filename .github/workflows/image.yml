@@ -4,6 +4,8 @@ name: image
 on:
   push:
     branches: [master]
+    # Docs-only pushes don't rebuild or redeploy.
+    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
 
 permissions:
