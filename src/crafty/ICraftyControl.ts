@@ -6,4 +6,5 @@ export interface ICraftyControl {
     updateSetPoint: (value: number) => Promise<void>;
     updateBoost: (value: number) => Promise<void>;
     updateUnits: (units: TemperatureUnit) => Promise<void>;
+    disconnect: () => void;
 }

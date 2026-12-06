@@ -3,10 +3,12 @@ import ReactDOM from 'react-dom';
 import App from './App';
 import * as serviceWorker from './serviceWorker';
 import { AppProvider } from './state/State';
+import { initTheme } from './ui/theme';
 
-ReactDOM.render(<AppProvider><App /></AppProvider>, document.getElementById('root'));
+initTheme();
 
-// If you want your app to work offline and load faster, you can change
-// unregister() to register() below. Note this comes with some pitfalls.
-// Learn more about service workers: https://bit.ly/CRA-PWA
+const demo = /[?&]demo\b/.test(window.location.search);
+
+ReactDOM.render(<AppProvider demo={demo}><App /></AppProvider>, document.getElementById('root'));
+
 serviceWorker.register();

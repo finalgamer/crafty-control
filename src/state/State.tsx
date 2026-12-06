@@ -2,6 +2,7 @@ import React from 'react';
 import { CraftyControlActions } from './CraftyControlActions';
 import { IAction } from './IAction';
 import { ICraftyControlState, TemperatureUnit, ICharacteristicInfo } from './ICraftyControlState';
+import CraftyControl from '../crafty/WebBluetoothCraftyControl';
 
 const units = localStorage.getItem('crafty-control-units');
 const setPointStep = localStorage.getItem('crafty-control-setpoint-step');
@@ -225,8 +226,30 @@ const reducer = (state: ICraftyControlState = initialState, action: IAction) => 
 export const AppContext = React.createContext<{state: ICraftyControlState, dispatch: React.Dispatch<IAction>}|undefined>(undefined);
 export const AppConsumer = AppContext.Consumer;
 
+// ?demo: a pretend Crafty, to look at the screens without a device.
+const demoState: ICraftyControlState = {
+  ...initialState,
+  connected: true,
+  temperature: 182.4,
+  setPoint: 185,
+  boost: 12,
+  batteryPercent: 64,
+  craftySettings: 2,
+  led: 60,
+  info: {
+    ...initialState.info,
+    serial: 'DEMO0000',
+    model: 'Crafty (demo)',
+    version: 'demo',
+    hoursOfOperation: 128,
+    powerState: true,
+    heatingState: true,
+  },
+};
+
 export function AppProvider(props: any) {
-  const [state, dispatch] = React.useReducer(reducer, initialState as never)
+  const [state, dispatch] = React.useReducer(reducer, (props.demo ? demoState : initialState) as never)
+  React.useEffect(() => { if (props.demo) { CraftyControl.enableDemo(dispatch); } }, [props.demo]);
   const value = { state, dispatch };
 
   return (

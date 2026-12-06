@@ -1,75 +1,58 @@
-import React, { useContext } from 'react';
-import { Redirect, Route } from 'react-router-dom';
-import {
-  IonApp,
-  IonIcon,
-  IonLabel,
-  IonRouterOutlet,
-  IonTabBar,
-  IonTabButton,
-  IonTabs
-} from '@ionic/react';
-import { IonReactHashRouter } from '@ionic/react-router';
-import { thermometer, settings, information } from 'ionicons/icons';
+import React, { useContext, useState } from 'react';
 import { AppContext } from './state/State';
 import { ICraftyControlState } from './state/ICraftyControlState';
 import { IAction } from './state/IAction';
+import { useTheme } from './ui/theme';
+import Header from './ui/Header';
+import { Thermo, Sliders, Info } from './ui/Icons';
+import Connect from './pages/Connect';
+import Home from './pages/Home';
+import Settings from './pages/Settings';
+import Device from './pages/Device';
+import './App.css';
 
-import Connect from './pages/connect';
-import Home from './pages/home';
-import Settings from './pages/settings';
-import Information from './pages/information';
+type Tab = 'heat' | 'settings' | 'device';
 
-/* Core CSS required for Ionic components to work properly */
-import '@ionic/react/css/core.css';
-
-/* Basic CSS for apps built with Ionic */
-import '@ionic/react/css/normalize.css';
-import '@ionic/react/css/structure.css';
-import '@ionic/react/css/typography.css';
-
-/* Optional CSS utils that can be commented out */
-import '@ionic/react/css/padding.css';
-import '@ionic/react/css/float-elements.css';
-import '@ionic/react/css/text-alignment.css';
-import '@ionic/react/css/text-transformation.css';
-import '@ionic/react/css/flex-utils.css';
-import '@ionic/react/css/display.css';
-
-/* Theme variables */
-import './theme/variables.css';
+const tabs: { id: Tab; label: string; icon: JSX.Element }[] = [
+  { id: 'heat', label: 'Heat', icon: <Thermo /> },
+  { id: 'settings', label: 'Settings', icon: <Sliders /> },
+  { id: 'device', label: 'Device', icon: <Info /> },
+];
 
 const App: React.FC = () => {
-  const { state } = useContext(AppContext) as {state: ICraftyControlState, dispatch: React.Dispatch<IAction>};
+  const { state } = useContext(AppContext) as { state: ICraftyControlState; dispatch: React.Dispatch<IAction> };
+  const [mode, setMode] = useTheme();
+  const [tab, setTab] = useState<Tab>('heat');
+
+  if (!state.connected) {
+    return (
+      <div className="app">
+        <Header connected={false} mode={mode} setMode={setMode} />
+        <Connect onConnected={() => setTab('heat')} />
+      </div>
+    );
+  }
 
   return (
-    <IonApp>
-      <IonReactHashRouter>
-        <IonTabs>
-          <IonRouterOutlet>
-            <Route path="/connect" component={Connect} exact={true} />
-            <Route path="/home" component={Home} exact={true} />
-            <Route path="/settings" component={Settings} exact={true} />
-            <Route path="/info" component={Information} exact={true} />
-            <Route path="/" render={() => <Redirect to="/connect" />} exact={true} />
-          </IonRouterOutlet>
-          <IonTabBar slot="bottom">
-            <IonTabButton tab="home" href="/home" disabled={!state.connected}>
-              <IonIcon icon={thermometer} />
-              <IonLabel>Temperature</IonLabel>
-            </IonTabButton>
-            <IonTabButton tab="settings" href="/settings" disabled={!state.connected}>
-              <IonIcon icon={settings} />
-              <IonLabel>Settings</IonLabel>
-            </IonTabButton>
-            <IonTabButton tab="info" href="/info" disabled={!state.connected}>
-              <IonIcon icon={information} />
-              <IonLabel>Information</IonLabel>
-            </IonTabButton>
-          </IonTabBar>
-        </IonTabs>
-      </IonReactHashRouter>
-    </IonApp>
+    <div className="app">
+      <Header
+        connected
+        battery={state.batteryPercent}
+        charging={state.info.chargingState}
+        mode={mode}
+        setMode={setMode}
+      />
+      {tab === 'heat' && <Home key="heat" />}
+      {tab === 'settings' && <Settings key="settings" mode={mode} setMode={setMode} />}
+      {tab === 'device' && <Device key="device" />}
+      <nav className="nav" aria-label="Sections">
+        {tabs.map(t => (
+          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+            {t.icon}{t.label}
+          </button>
+        ))}
+      </nav>
+    </div>
   );
 };
 
