@@ -19,6 +19,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -42,3 +44,39 @@ jobs:
         run: |
           echo "### ghcr.io/finalgamer/crafty-control@${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
           echo "commit ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # Auto-deploy: pin the new digest in finalgamer/argocd (Argo CD syncs main).
+  # ARGOCD_DEPLOY_KEY = write deploy key on finalgamer/argocd.
+  deploy:
+    needs: image
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: deploy-crafty
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: finalgamer/argocd
+          ref: main
+          ssh-key: ${{ secrets.ARGOCD_DEPLOY_KEY }}
+          path: argocd
+      - name: Bump digest
+        working-directory: argocd
+        env:
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "bad digest: $DIGEST"; exit 1; }
+          f=clusters/hotboy/apps/crafty/app.yaml
+          short="${GITHUB_SHA::7}"
+          sed -i -E "s#(image: ghcr.io/finalgamer/crafty-control@)sha256:[0-9a-f]{64}.*#\1${DIGEST} \# master ${short}#" "$f"
+          if git diff --quiet; then echo "digest unchanged"; exit 0; fi
+          git config user.name "crafty-control CI"
+          git config user.email "6725516+finalgamer@users.noreply.github.com"
+          git commit -qam "crafty: image master ${short} (auto-deploy)"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase -q origin main
+          done
+          exit 1
