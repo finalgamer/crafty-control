@@ -4,7 +4,7 @@ Control your Storz & Bickel **Crafty** vaporizer from a web page over Bluetooth.
 
 It is an alternative to Storz & Bickel's own web app at [app.storz-bickel.com](https://app.storz-bickel.com/).
 
-This is a fork of [J-Cat/crafty-control](https://github.com/J-Cat/crafty-control) with a new design, light and dark mode, and a mobile-first layout.
+This is a fork of [J-Cat/crafty-control](https://github.com/J-Cat/crafty-control) with a new design, light and dark mode, and a mobile-first layout. It is a web app only: the Ionic mobile-app framework of the original is gone.
 
 ## Screenshots
 
@@ -46,8 +46,11 @@ The build tools are old (Create React App 3), so use **Node 16**.
 ```sh
 npm ci
 npm start          # dev server on http://localhost:3000
+npm test           # run the tests
 npm run build      # static files in build/
 ```
+
+Optional local settings go in `.env` (git-ignored); see [.env.example](.env.example). The app builds without one.
 
 Or build the container, which uses Node 16 for you and serves the result with nginx on port 8080:
 
@@ -67,9 +70,24 @@ Pushes that only change docs or Markdown files skip both steps.
 
 ## Built with
 
-- React 16 and TypeScript, plain CSS (no UI framework)
+- React 16 and TypeScript, plain CSS (no UI framework, no native app wrapper)
 - Web Bluetooth
 - React context and a reducer for state
+
+## Project layout
+
+```
+src/
+  crafty/   Bluetooth: connect, read and write the Crafty
+  model/    the Crafty's Bluetooth service and characteristic IDs
+  state/    app state (React context + reducer)
+  pages/    Connect, Heat (Home), Settings, Device screens
+  ui/       header, icons, theme (light/dark), helpers
+  App.tsx   app shell and bottom navigation
+  App.css   design tokens and styles
+public/     index.html, web app manifest, icons
+Dockerfile, nginx.conf   container build and static server
+```
 
 ## Credits
 
@@ -79,4 +97,4 @@ Pushes that only change docs or Markdown files skip both steps.
 
 ## License
 
-[Creative Commons Attribution-NonCommercial 4.0 International](http://creativecommons.org/licenses/by-nc/4.0/), as the original. This fork changes the design and layout, adds light and dark mode, and adds a container build and deployment.
+[Creative Commons Attribution-NonCommercial 4.0 International](http://creativecommons.org/licenses/by-nc/4.0/), as the original. This fork changes the design and layout, adds light and dark mode, removes Ionic and unused packages, and adds a container build and deployment.
